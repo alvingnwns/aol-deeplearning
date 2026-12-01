@@ -86,7 +86,7 @@ class SistemAbsensi:
             masalah.append(f"butuh minimal {self.pengaturan.min_rekaman_daftar} rekaman")
         if masalah:
             return HasilDaftar(nim, "gagal", len(paths), "; ".join(masalah))
-        self.voiceprints[nim] = buat_voiceprint([self.pengenal.embedding(suara) for suara in semua_suara])
+        self.voiceprints[nim] = buat_voiceprint(self.pengenal.banyak_embedding(semua_suara))
         return HasilDaftar(nim, "terdaftar", len(paths))
 
     def absen(self, path: Path, klaim_nim: str) -> HasilAbsen:

@@ -32,6 +32,9 @@ class PengenalSuara:
             hasil = self.model.encode_batch(suara.unsqueeze(0).to(self.perangkat)).reshape(-1)
         return F.normalize(hasil, dim=0).cpu()
 
+    def banyak_embedding(self, semua_suara: list[torch.Tensor]) -> list[torch.Tensor]:
+        return [self.embedding(suara) for suara in semua_suara]
+
     def fbank(self, suara: torch.Tensor) -> torch.Tensor:
         with torch.inference_mode():
             return self.model.mods.compute_features(suara.unsqueeze(0).to(self.perangkat))[0].cpu()

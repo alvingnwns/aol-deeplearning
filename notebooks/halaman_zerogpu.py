@@ -13,13 +13,16 @@ pengenal_gpu.pindahkan(PERANGKAT)
 
 
 @spaces.GPU(duration=DURASI_GPU_DETIK)
-def hitung_embedding(suara: torch.Tensor) -> list[float]:
-    return pengenal_gpu.embedding(suara).tolist()
+def hitung_embedding(semua_suara: list[torch.Tensor]) -> list[list[float]]:
+    return [embedding.tolist() for embedding in pengenal_gpu.banyak_embedding(semua_suara)]
 
 
 class PengenalZeroGPU:
     def embedding(self, suara: torch.Tensor) -> torch.Tensor:
-        return torch.tensor(hitung_embedding(suara))
+        return self.banyak_embedding([suara])[0]
+
+    def banyak_embedding(self, semua_suara: list[torch.Tensor]) -> list[torch.Tensor]:
+        return [torch.tensor(embedding) for embedding in hitung_embedding(semua_suara)]
 
 
 halaman.sistem.pengenal = PengenalZeroGPU()
