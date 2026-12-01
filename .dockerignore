@@ -1,0 +1,8 @@
+*
+!backend
+!notebooks
+notebooks/rekaman
+notebooks/model_ecapa
+notebooks/contoh_data/hasil
+**/__pycache__
+**/.env
