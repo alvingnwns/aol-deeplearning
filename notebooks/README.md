@@ -26,6 +26,10 @@ Tambahkan `GRADIO_SHARE=True` di depan `python halaman.py` untuk mendapat link o
 
 Taruh rekaman di `rekaman/<Nama>/<NIM>_K01.m4a`, `_K02`, `_K03`. Kalau folder `rekaman/` tidak ada, aplikasi memakai data contoh. Folder ini tidak ikut di-commit.
 
+## Pendaftar dari tab Daftar suara
+
+Isi `PENDAFTARAN_DIR` dengan sebuah folder supaya nama, NIM, dan voiceprint (bukan audio) disimpan dan dimuat lagi saat mulai. Tanpa itu pendaftaran hilang saat aplikasi berhenti. Hapus `<NIM>.json` di folder itu lalu mulai ulang untuk menghapus seseorang.
+
 ## Sebagai website FastAPI
 
 `backend/app/main.py` menampilkan halaman yang sama di `/`. Jalankan dari akar repo:

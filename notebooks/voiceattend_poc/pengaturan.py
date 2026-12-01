@@ -12,3 +12,7 @@ class Pengaturan:
     durasi_minimal_detik: float = 2.0
     volume_minimal_db: float = -40.0
     min_rekaman_daftar: int = 3
+    durasi_maksimal_detik: float = 30.0
+    pecah_maksimal: float = 0.01
+    ucapan_minimal_detik: float = 1.0
+    rentang_minimal_db: float = 12.0
