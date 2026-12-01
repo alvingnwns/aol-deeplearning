@@ -6,12 +6,22 @@ import torch
 from .pengaturan import SAMPLE_RATE, Pengaturan
 
 
+FORMAT_DIIZINKAN = "wav,mp3,mov,mp4,m4a,3gp,ogg,matroska,webm,aac,flac"
+DURASI_MAKSIMAL_DETIK = 60
+BATAS_WAKTU_FFMPEG_DETIK = 30
+
+
 def muat_audio(path: Path) -> torch.Tensor:
-    hasil = subprocess.run(
-        ["ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", str(SAMPLE_RATE), "-f", "f32le", "-"],
-        capture_output=True,
-        check=True,
-    )
+    perintah = ["ffmpeg", "-nostdin", "-loglevel", "error"]
+    perintah += ["-protocol_whitelist", "file,pipe", "-format_whitelist", FORMAT_DIIZINKAN]
+    perintah += ["-t", str(DURASI_MAKSIMAL_DETIK), "-i", str(path)]
+    perintah += ["-vn", "-ac", "1", "-ar", str(SAMPLE_RATE), "-f", "f32le", "-"]
+    try:
+        hasil = subprocess.run(perintah, capture_output=True, check=True, timeout=BATAS_WAKTU_FFMPEG_DETIK)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as galat:
+        raise ValueError(f"{Path(path).name} tidak bisa dibaca sebagai audio") from galat
+    if not hasil.stdout:
+        raise ValueError(f"{Path(path).name} tidak berisi suara")
     return torch.frombuffer(bytearray(hasil.stdout), dtype=torch.float32)
 
 
