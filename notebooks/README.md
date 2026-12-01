@@ -2,8 +2,11 @@
 title: VoiceAttend
 sdk: gradio
 sdk_version: 6.32.0
-python_version: "3.12"
-app_file: halaman.py
+python_version: "3.12.12"
+app_file: halaman_zerogpu.py
+suggested_hardware: zero-a10g
+preload_from_hub:
+  - speechbrain/spkrec-ecapa-voxceleb
 ---
 
 # VoiceAttend
@@ -37,7 +40,7 @@ Model sudah ada di dalam image. Rekaman tim tidak ikut ke image, jadi pasang lew
 ## Hosting di Hugging Face Spaces
 
 ```bash
-hf upload <akun>/voiceattend . . --repo-type space --exclude "rekaman/*" --exclude "model_ecapa/*"
+hf upload <akun>/voiceattend . . --repo-type space --exclude "rekaman/*" "model_ecapa/*" "contoh_data/hasil/*" "*.ipynb" "*/__pycache__/*"
 ```
 
 Audio contoh: LibriSpeech dev-clean (Panayotov dkk., 2015), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
