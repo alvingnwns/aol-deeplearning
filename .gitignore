@@ -7,3 +7,4 @@ data/*
 .ipynb_checkpoints/
 notebooks/model_ecapa/
 notebooks/contoh_data/hasil/voiceprints.pt
+notebooks/rekaman/
