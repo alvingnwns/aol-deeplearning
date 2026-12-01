@@ -3,7 +3,7 @@ title: VoiceAttend
 sdk: gradio
 sdk_version: 6.32.0
 python_version: "3.12"
-app_file: app.py
+app_file: halaman.py
 ---
 
 # VoiceAttend
@@ -14,14 +14,25 @@ Demo absensi dengan suara. Model pretrained [SpeechBrain ECAPA-TDNN](https://hug
 
 ```bash
 pip install -r requirements.txt
-python app.py
+python halaman.py
 ```
 
-Tambahkan `GRADIO_SHARE=True` di depan `python app.py` untuk mendapat link online sementara.
+Tambahkan `GRADIO_SHARE=True` di depan `python halaman.py` untuk mendapat link online sementara.
 
 ## Rekaman tim
 
 Taruh rekaman di `rekaman/<Nama>/<NIM>_K01.m4a`, `_K02`, `_K03`. Kalau folder `rekaman/` tidak ada, aplikasi memakai data contoh. Folder ini tidak ikut di-commit.
+
+## Sebagai website FastAPI
+
+`backend/app/main.py` menampilkan halaman yang sama di `/`. Jalankan dari akar repo:
+
+```bash
+docker build -t voiceattend -f backend/app/Dockerfile .
+docker run -p 8000:8000 -v "$PWD/notebooks/rekaman:/data/rekaman:ro" voiceattend
+```
+
+Model sudah ada di dalam image. Rekaman tim tidak ikut ke image, jadi pasang lewat `-v`; tanpa itu dipakai data contoh. Mikrofon butuh HTTPS (kecuali di `localhost`).
 
 ## Hosting di Hugging Face Spaces
 

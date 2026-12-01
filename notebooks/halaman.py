@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import gradio as gr
@@ -6,8 +7,9 @@ import pandas as pd
 import voiceattend_poc as va
 
 FOLDER = Path(__file__).resolve().parent
-FOLDER_REKAMAN = FOLDER / "rekaman"
+FOLDER_REKAMAN = Path(os.environ.get("REKAMAN_DIR", FOLDER / "rekaman"))
 FOLDER_CONTOH = FOLDER / "contoh_data"
+BATAS_UNGGAHAN = "20mb"
 KALIMAT = {
     "K01": "Nama saya (nama), nomor induk mahasiswa saya (NIM).",
     "K02": "Saya mengikuti mata kuliah Deep Learning dan hadir di kelas hari ini.",
@@ -74,7 +76,7 @@ def segarkan():
     return gr.Dropdown(choices=daftar_pilihan, value=daftar_pilihan[0][1])
 
 
-PAKAI_REKAMAN_TIM = FOLDER_REKAMAN.is_dir()
+PAKAI_REKAMAN_TIM = any(FOLDER_REKAMAN.rglob("*_K01.*"))
 (muat_rekaman_tim if PAKAI_REKAMAN_TIM else muat_contoh)()
 
 with gr.Blocks(title="VoiceAttend", delete_cache=(300, 900)) as demo:
@@ -109,4 +111,4 @@ with gr.Blocks(title="VoiceAttend", delete_cache=(300, 900)) as demo:
     tombol_daftar.click(daftar, [nim_daftar, nama_daftar, *audio_daftar], [hasil_daftar, nim_absen])
 
 if __name__ == "__main__":
-    demo.launch(max_file_size="20mb", ssr_mode=False)
+    demo.launch(max_file_size=BATAS_UNGGAHAN, ssr_mode=False)
