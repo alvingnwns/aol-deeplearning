@@ -5,6 +5,7 @@ sdk_version: 6.32.0
 python_version: "3.12.12"
 app_file: halaman_zerogpu.py
 suggested_hardware: zero-a10g
+hf_oauth: true
 preload_from_hub:
   - speechbrain/spkrec-ecapa-voxceleb
 ---
@@ -28,7 +29,11 @@ Taruh rekaman di `rekaman/<Nama>/<NIM>_K01.m4a`, `_K02`, `_K03`. Kalau folder `r
 
 ## Pendaftar dari tab Daftar suara
 
-Isi `PENDAFTARAN_DIR` dengan sebuah folder supaya nama, NIM, dan voiceprint (bukan audio) disimpan dan dimuat lagi saat mulai. Tanpa itu pendaftaran hilang saat aplikasi berhenti. Hapus `<NIM>.json` di folder itu lalu mulai ulang untuk menghapus seseorang.
+Isi `PENDAFTARAN_DIR` dengan sebuah folder supaya nama, NIM, dan voiceprint, dan rekaman disimpan dan dimuat lagi saat mulai. Tanpa itu pendaftaran hilang saat aplikasi berhenti. Hapus `<NIM>.json` dan `<NIM>_K0*.wav` di folder itu lalu mulai ulang untuk menghapus seseorang.
+
+## Mendengar rekaman pendaftaran
+
+Pemutar di tab Absen hanya terbuka untuk akun Hugging Face pemilik Space yang sudah login. Isi `PENDENGAR` dengan beberapa akun, dipisah koma, untuk menambah pendengar. Di komputer sendiri pakai `PENDENGAR="*"`; jangan pakai nilai ini di situs publik.
 
 ## Sebagai website FastAPI
 

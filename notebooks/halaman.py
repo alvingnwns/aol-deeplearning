@@ -13,6 +13,9 @@ FOLDER_REKAMAN = Path(os.environ.get("REKAMAN_DIR", FOLDER / "rekaman"))
 FOLDER_CONTOH = FOLDER / "contoh_data"
 FOLDER_PENDAFTARAN = Path(os.environ["PENDAFTARAN_DIR"]) if os.environ.get("PENDAFTARAN_DIR") else None
 BATAS_UNGGAHAN = "20mb"
+DI_SPACE = bool(os.environ.get("SPACE_ID"))
+PENDENGAR = {akun.strip() for akun in os.environ.get("PENDENGAR", os.environ.get("SPACE_AUTHOR_NAME", "")).split(",") if akun.strip()}
+SEMUA_PENDENGAR = "*"
 PANJANG_NIM = 10
 PANJANG_NAMA_MAKSIMAL = 60
 PENDAFTAR_MAKSIMAL = 50
@@ -26,6 +29,7 @@ KALIMAT = {
 
 sistem = va.SistemAbsensi(va.PengenalSuara(FOLDER / "model_ecapa"))
 nama: dict[str, str] = {}
+rekaman_asli: dict[str, dict[str, Path]] = {}
 
 
 def muat_rekaman_tim() -> None:
@@ -35,6 +39,7 @@ def muat_rekaman_tim() -> None:
             per_nim.setdefault(path.name.split("_")[0], []).append(path)
     for nim, paths in per_nim.items():
         nama[nim] = paths[0].parent.name.replace(nim, "").strip(" -") or nim
+        rekaman_asli[nim] = {path.stem.split("_")[1]: path for path in paths}
         print(sistem.daftar(nim, paths))
 
 
@@ -42,7 +47,8 @@ def muat_contoh() -> None:
     _, mahasiswa, manifest = va.baca_data(FOLDER_CONTOH)
     nama.update(zip(mahasiswa.nim, mahasiswa.nama))
     for nim, kelompok in manifest[manifest.jenis == "daftar"].groupby("klaim_nim"):
-        print(sistem.daftar(nim, [FOLDER_CONTOH / file for file in kelompok.file]))
+        rekaman_asli[nim] = {Path(file).stem: FOLDER_CONTOH / file for file in kelompok.file}
+        print(sistem.daftar(nim, list(rekaman_asli[nim].values())))
 
 
 def muat_pendaftar_tersimpan() -> None:
@@ -51,6 +57,7 @@ def muat_pendaftar_tersimpan() -> None:
     for nim, nama_lengkap, voiceprint in va.muat_pendaftar(FOLDER_PENDAFTARAN):
         if nim not in sistem.voiceprints:
             nama[nim], sistem.voiceprints[nim] = nama_lengkap, voiceprint
+            rekaman_asli[nim] = {kode: path for kode in KALIMAT if (path := FOLDER_PENDAFTARAN / f"{nim}_{kode}.wav").is_file()}
             print(f"{nim}: dimuat dari penyimpanan")
 
 
@@ -135,6 +142,7 @@ def daftar(nim: str, nama_lengkap: str, *rekaman: str | None):
         return f"GAGAL: {hasil}", gr.skip(), gr.skip()
     if FOLDER_PENDAFTARAN is not None:
         try:
+            rekaman_asli[nim] = {kode: va.simpan_rekaman_pendaftar(FOLDER_PENDAFTARAN, nim, kode, va.muat_audio(Path(path))) for kode, path in zip(KALIMAT, rekaman)}
             va.simpan_pendaftar(FOLDER_PENDAFTARAN, nim, nama_lengkap, sistem.voiceprints[nim])
         except OSError as galat:
             print(f"{nim}: gagal disimpan: {galat}")
@@ -147,11 +155,34 @@ def segarkan(nim: str | None):
     return gr.Dropdown(choices=pilihan(), value=nim if nim in sistem.voiceprints else None)
 
 
+def boleh_dengar(profil: gr.OAuthProfile | None) -> bool:
+    if SEMUA_PENDENGAR in PENDENGAR:
+        return True
+    return DI_SPACE and profil is not None and profil.username in PENDENGAR
+
+
+def dengar(nim: str | None, profil: gr.OAuthProfile | None):
+    kosong = [gr.Audio(value=None, visible=False) for _ in KALIMAT]
+    if not boleh_dengar(profil):
+        return "Rekaman pendaftaran hanya bisa didengar pemilik situs setelah login.", *kosong
+    if nim not in sistem.voiceprints:
+        return "Pilih nama di atas untuk mendengar rekaman pendaftarannya.", *kosong
+    ada = rekaman_asli.get(nim, {})
+    if not ada:
+        return f"Rekaman {nama[nim]} tidak disimpan.", *kosong
+    try:
+        suara = {kode: va.ke_pcm16(va.muat_audio(path)).numpy() for kode, path in ada.items()}
+    except ValueError as galat:
+        return str(galat), *kosong
+    pemutar = [gr.Audio(value=(va.SAMPLE_RATE, suara[kode]), visible=True) if kode in suara else gr.Audio(value=None, visible=False) for kode in KALIMAT]
+    return f"Rekaman pendaftaran **{nama[nim]}**. Bandingkan dengan rekaman kamu di atas.", *pemutar
+
+
 PAKAI_REKAMAN_TIM = any(FOLDER_REKAMAN.rglob("*_K01.*"))
 (muat_rekaman_tim if PAKAI_REKAMAN_TIM else muat_contoh)()
 muat_pendaftar_tersimpan()
 
-PENYIMPANAN = "disimpan" if FOLDER_PENDAFTARAN else "dipakai sampai situs dimulai ulang"
+PENYIMPANAN = "Nama, NIM, ciri suara, dan rekaman disimpan." if FOLDER_PENDAFTARAN else "Pendaftaran hilang saat situs dimulai ulang."
 BELUM_ADA = tulis_pemeriksaan(periksa_audio(None)[1])
 
 with gr.Blocks(title="VoiceAttend", delete_cache=(300, 900)) as demo:
@@ -166,6 +197,11 @@ with gr.Blocks(title="VoiceAttend", delete_cache=(300, 900)) as demo:
             tombol_absen = gr.Button("Absen", variant="primary", interactive=False)
             hasil_absen = gr.Textbox(label="Hasil")
             skor_absen = gr.Dataframe(label="Skor kemiripan (HADIR mulai 0.30, TOLAK di bawah 0.20)", interactive=False)
+            with gr.Accordion("Dengarkan rekaman pendaftaran"):
+                if DI_SPACE:
+                    gr.LoginButton("Login pemilik dengan Hugging Face")
+                keterangan_dengar = gr.Markdown()
+                pemutar = [gr.Audio(label=f"{kode}: {kalimat}", interactive=False, visible=False, buttons=[]) for kode, kalimat in KALIMAT.items()]
             if not PAKAI_REKAMAN_TIM:
                 uji = FOLDER_CONTOH / "audio" / "uji"
                 gr.Examples(
@@ -175,7 +211,7 @@ with gr.Blocks(title="VoiceAttend", delete_cache=(300, 900)) as demo:
                     cache_examples=False,
                 )
         with gr.Tab("Daftar suara"):
-            gr.Markdown(f"Nama, NIM, dan ciri suara {PENYIMPANAN}. Nama dan NIM terlihat oleh semua pengunjung.")
+            gr.Markdown(f"{PENYIMPANAN} Nama dan NIM terlihat oleh semua pengunjung. Rekaman hanya bisa didengar pemilik situs.")
             nim_daftar = gr.Textbox(label="NIM")
             nama_daftar = gr.Textbox(label="Nama")
             audio_daftar, periksa_daftar = [], []
@@ -192,8 +228,9 @@ with gr.Blocks(title="VoiceAttend", delete_cache=(300, 900)) as demo:
     gr.on([audio.change for audio in audio_daftar], cek_daftar, audio_daftar, [*periksa_daftar, tombol_daftar], trigger_mode="always_last", show_progress="hidden")
     for audio, periksa in zip([audio_absen, *audio_daftar], [periksa_absen, *periksa_daftar]):
         audio.start_recording(None, None, periksa, js=f"() => {json.dumps(SEDANG_MEREKAM)}")
+    gr.on([demo.load, nim_absen.change], dengar, nim_absen, [keterangan_dengar, *pemutar], trigger_mode="always_last", show_progress="hidden", api_visibility="private")
     tombol_absen.click(absen, [nim_absen, audio_absen], [hasil_absen, skor_absen])
     tombol_daftar.click(daftar, [nim_daftar, nama_daftar, *audio_daftar], [hasil_daftar, nim_absen, semua_tab])
 
 if __name__ == "__main__":
-    demo.launch(max_file_size=BATAS_UNGGAHAN, ssr_mode=False)
+    demo.launch(max_file_size=BATAS_UNGGAHAN, ssr_mode=False, run_history=False)

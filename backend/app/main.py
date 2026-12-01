@@ -17,4 +17,4 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-app = gr.mount_gradio_app(app, demo, path="/", max_file_size=BATAS_UNGGAHAN, ssr_mode=False)
+app = gr.mount_gradio_app(app, demo, path="/", max_file_size=BATAS_UNGGAHAN, ssr_mode=False, run_history=False)

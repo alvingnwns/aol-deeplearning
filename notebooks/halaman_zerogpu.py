@@ -29,4 +29,4 @@ halaman.sistem.pengenal = PengenalZeroGPU()
 demo = halaman.demo
 
 if __name__ == "__main__":
-    demo.launch(max_file_size=halaman.BATAS_UNGGAHAN, ssr_mode=False)
+    demo.launch(max_file_size=halaman.BATAS_UNGGAHAN, ssr_mode=False, run_history=False)
