@@ -8,7 +8,8 @@ import voiceattend_poc as va
 DURASI_GPU_DETIK = 10
 PERANGKAT = "cuda" if torch.cuda.is_available() else "cpu"
 
-pengenal_gpu = va.PengenalSuara(halaman.FOLDER / "model_ecapa", perangkat=PERANGKAT)
+pengenal_gpu = va.PengenalSuara(halaman.FOLDER / "model_ecapa")
+pengenal_gpu.pindahkan(PERANGKAT)
 
 
 @spaces.GPU(duration=DURASI_GPU_DETIK)

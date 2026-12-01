@@ -17,6 +17,12 @@ class PengenalSuara:
         )
         self.model.eval()
 
+    def pindahkan(self, perangkat: str) -> None:
+        for modul in self.model.mods.values():
+            modul.to(perangkat)
+        self.model.device = perangkat
+        self.perangkat = perangkat
+
     @property
     def jumlah_parameter(self) -> int:
         return sum(parameter.numel() for parameter in self.model.mods.embedding_model.parameters())

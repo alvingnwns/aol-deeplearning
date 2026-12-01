@@ -39,8 +39,12 @@ Model sudah ada di dalam image. Rekaman tim tidak ikut ke image, jadi pasang lew
 
 ## Hosting di Hugging Face Spaces
 
+Online di https://huggingface.co/spaces/Aozoraa/voiceattend (ZeroGPU, data contoh). Buka sambil login ke Hugging Face: pengunjung tanpa login hanya mendapat beberapa kali absen.
+
 ```bash
-hf upload <akun>/voiceattend . . --repo-type space --exclude "rekaman/*" "model_ecapa/*" "contoh_data/hasil/*" "*.ipynb" "*/__pycache__/*"
+hf upload Aozoraa/voiceattend . . --repo-type space --exclude "rekaman/*" "model_ecapa/*" "contoh_data/hasil/*" "*.ipynb" "*/__pycache__/*"
 ```
+
+`halaman_zerogpu.py` adalah versi untuk ZeroGPU: embedding dihitung di GPU, pendaftaran tetap di proses utama.
 
 Audio contoh: LibriSpeech dev-clean (Panayotov dkk., 2015), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
