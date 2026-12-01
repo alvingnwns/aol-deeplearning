@@ -44,13 +44,17 @@ def pilihan() -> list[tuple[str, str]]:
 def absen(nim: str, audio: str | None):
     if not audio:
         return "Rekam suara dulu.", None
+    if nim not in sistem.voiceprints:
+        return str(va.HasilAbsen(va.TOLAK, "NIM belum mendaftar")), None
     try:
-        hasil = sistem.absen(Path(audio), nim)
+        suara = va.muat_audio(Path(audio))
     except ValueError as galat:
         return str(galat), None
-    if hasil.skor is None:
-        return str(hasil), None
-    embedding = sistem.embedding_dari_file(Path(audio))
+    masalah = va.masalah_kualitas(suara, sistem.pengaturan)
+    if masalah:
+        return str(va.HasilAbsen(va.ULANGI, masalah)), None
+    embedding = sistem.pengenal.embedding(suara)
+    hasil = va.putuskan(embedding, nim, sistem.voiceprints, sistem.pengaturan)
     skor = [(nama[kode], kode, round(va.kemiripan(embedding, voiceprint), 3)) for kode, voiceprint in sistem.voiceprints.items()]
     return str(hasil), pd.DataFrame(sorted(skor, key=lambda baris: -baris[2]), columns=["nama", "NIM", "skor"])
 
