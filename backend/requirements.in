@@ -1,0 +1,7 @@
+fastapi
+python-dotenv
+uvicorn
+httpx
+psycopg[binary,pool]
+numpy==2.2.6
+python-multipart==0.0.32
