@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buat sesi baru — VoiceAttend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="container stack" style="padding-top:32px;padding-bottom:72px" id="page" hidden>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol><li><a href="panel-dosen.html">Panel dosen</a></li><li aria-hidden="true" class="muted">/</li><li aria-current="page">Buat sesi baru</li></ol>
+      </nav>
+      <div>
+        <h1 class="page-title">Buat sesi baru</h1>
+        <p class="page-sub" style="font-size:15px">Tentukan pertemuan dan waktu absensi.</p>
+      </div>
+
+      <form id="session-form" class="card" style="max-width:880px;padding:32px;display:flex;flex-direction:column;gap:24px" novalidate>
+        <div id="form-alert" hidden></div>
+        <div class="info-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+          <div class="info-cell"><span class="ic" data-icon="book"></span><div><div class="k">Mata kuliah</div><div class="v" id="course"></div></div></div>
+          <div class="info-cell"><span class="ic" data-icon="pin"></span><div><div class="k">Ruangan</div><div class="v" id="room"></div></div></div>
+        </div>
+        <div class="grid-auto">
+          <div class="field">
+            <label class="label" for="meeting">Pertemuan ke</label>
+            <div class="control has-left"><span class="icon-left" data-icon="hash"></span>
+              <input class="input" id="meeting" type="number" min="1" step="1" inputmode="numeric" required></div>
+            <p class="error-text" id="meeting-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="date">Tanggal</label>
+            <div class="control"><input class="input" id="date" type="date" required></div>
+            <p class="error-text" id="date-error" hidden></p>
+          </div>
+        </div>
+        <div class="grid-auto">
+          <div class="field">
+            <label class="label" for="start">Jam mulai (WIB)</label>
+            <div class="control"><input class="input" id="start" type="time" step="60" value="08:00" required></div>
+            <p class="error-text" id="start-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="end">Jam selesai (WIB)</label>
+            <div class="control"><input class="input" id="end" type="time" step="60" value="10:00" required></div>
+            <p class="error-text" id="end-error" hidden></p>
+          </div>
+        </div>
+        <div class="alert alert-info"><span data-icon="info" style="display:flex"></span><div>Sesi dibuka otomatis pada jam mulai dan ditutup pada jam selesai. Jam mulai harus setelah waktu sekarang.</div></div>
+        <div class="row" style="justify-content:flex-end;padding-top:20px;border-top:1px solid var(--line)">
+          <a class="btn" href="panel-dosen.html">Batal</a>
+          <button type="submit" class="btn btn-primary" id="save" style="min-width:180px" data-icon="check"><span>Simpan sesi</span></button>
+        </div>
+      </form>
+    </div>
+    <div class="container page center muted" id="loading">Memeriksa akses dosen…</div>
+  </main>
+
+  <script type="module" src="assets/js/pages/sesi-baru.js"></script>
+</body>
+</html>

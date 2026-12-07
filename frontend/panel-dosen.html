@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel dosen — VoiceAttend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="container page stack" id="panel" hidden>
+      <div class="spread" style="align-items:flex-end">
+        <div>
+          <h1 class="page-title">Panel dosen</h1>
+          <p class="page-sub" style="font-size:15px">Pantau kehadiran sesi dan lakukan koreksi bila diperlukan.</p>
+        </div>
+        <a class="btn btn-primary" href="sesi-baru.html" data-icon="plus"><span>Buat sesi baru</span></a>
+      </div>
+
+      <div id="panel-alert" hidden></div>
+
+      <div class="card" style="padding:20px 24px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end">
+        <div class="info-cell" style="flex:1 1 260px;align-items:center">
+          <span class="ic" data-icon="book"></span>
+          <div><div class="k">Mata kuliah · Ruangan</div><div class="v" id="course-room"></div></div>
+        </div>
+        <div class="field" style="flex:2 1 360px">
+          <label class="label" for="session-select">Sesi pertemuan</label>
+          <div class="control has-left">
+            <span class="icon-left" data-icon="cal"></span>
+            <select class="select" id="session-select"><option>Memuat sesi…</option></select>
+            <span class="icon-right" data-icon="chev"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="session-bar" id="session-bar" hidden></div>
+
+      <section class="card table-card" aria-labelledby="daftar-hadir">
+        <div class="table-head">
+          <h2 id="daftar-hadir" style="font-size:18px;font-weight:700">Daftar kehadiran</h2>
+          <div class="table-tools">
+            <div class="control has-left">
+              <label for="search" class="sr-only">Cari NIM atau nama</label>
+              <span class="icon-left" data-icon="search"></span>
+              <input class="input" id="search" type="search" maxlength="60" placeholder="Cari NIM atau nama">
+            </div>
+            <button type="button" class="btn" id="export-csv" style="height:42px" data-icon="download"><span>Ekspor CSV</span></button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th scope="col">NIM</th><th scope="col">Nama</th><th scope="col">Status</th><th scope="col">Waktu</th><th scope="col">Sumber</th><th scope="col" class="actions">Aksi</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="table-empty" id="table-empty" hidden></div>
+        <div class="table-foot" id="table-more" hidden><button type="button" class="btn btn-sm" id="load-more">Muat lebih banyak</button></div>
+      </section>
+
+      <section class="card" id="detail" hidden aria-labelledby="detail-title"></section>
+
+      <section class="card card-pad stack" style="gap:20px;padding:24px" aria-labelledby="koreksi" id="correction-card">
+        <div>
+          <h2 id="koreksi" style="font-size:18px;font-weight:700">Koreksi kehadiran</h2>
+          <p class="muted" style="font-size:14px">Ubah status kehadiran secara manual dengan alasan yang jelas.</p>
+        </div>
+        <div id="corr-alert" hidden></div>
+        <form id="corr-form" class="stack" style="gap:20px" novalidate>
+          <div class="grid-auto">
+            <div class="field">
+              <label class="label" for="corr-student">Mahasiswa</label>
+              <div class="control"><select class="select" id="corr-student"></select><span class="icon-right" data-icon="chev"></span></div>
+            </div>
+            <div class="field">
+              <label class="label" for="corr-status">Status</label>
+              <div class="control">
+                <select class="select" id="corr-status">
+                  <option value="">Pilih status</option>
+                  <option value="HADIR">Hadir</option>
+                  <option value="TIDAK_HADIR">Tidak hadir</option>
+                </select>
+                <span class="icon-right" data-icon="chev"></span>
+              </div>
+              <p class="error-text" id="corr-status-error" hidden></p>
+            </div>
+            <div class="field">
+              <label class="label" for="corr-reason">Alasan koreksi <span class="req">*</span></label>
+              <input class="input" id="corr-reason" maxlength="500" placeholder="Tuliskan alasan perubahan">
+              <p class="error-text" id="corr-reason-error" hidden></p>
+            </div>
+          </div>
+          <div class="spread" style="padding-top:4px">
+            <div class="row">
+              <button type="submit" class="btn btn-primary" id="corr-save"><span>Simpan koreksi</span></button>
+              <button type="button" class="btn" id="corr-cancel"><span>Batal</span></button>
+            </div>
+            <p class="row small muted" style="gap:8px"><span data-icon="info" style="display:flex"></span>Perubahan status dan alasan koreksi dicatat.</p>
+          </div>
+        </form>
+      </section>
+    </div>
+    <div class="container page center muted" id="panel-loading">Memeriksa akses dosen…</div>
+  </main>
+
+  <script type="module" src="assets/js/pages/panel-dosen.js"></script>
+</body>
+</html>

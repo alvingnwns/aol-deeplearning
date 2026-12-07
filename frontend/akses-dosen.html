@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akses dosen — VoiceAttend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main style="display:flex;align-items:center">
+    <div class="container" style="padding-top:72px;padding-bottom:72px;display:flex;justify-content:center">
+      <form id="access-form" class="card narrow-sm" style="padding:40px;display:flex;flex-direction:column;gap:24px" novalidate>
+        <div class="check-panel" style="gap:12px;padding:0">
+          <span class="icon-tile" style="width:56px;height:56px;border-radius:14px" data-icon="lock" data-icon-size="26"></span>
+          <h1 style="margin-top:8px;font-size:28px;font-weight:800">Akses dosen</h1>
+          <p class="muted">Masukkan kode admin untuk membuka panel dosen.</p>
+        </div>
+        <div id="access-alert" hidden></div>
+        <div class="field">
+          <label class="label" for="code">Kode admin</label>
+          <div class="control">
+            <input class="input" id="code" type="password" autocomplete="off" maxlength="128" placeholder="Masukkan kode admin" style="padding-right:46px" required>
+            <button type="button" class="icon-btn" id="toggle-code" aria-label="Tampilkan kode" aria-pressed="false"></button>
+          </div>
+          <p class="error-text" id="code-error" hidden></p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="open-panel" style="height:48px"><span>Buka panel dosen</span></button>
+        <a href="index.html" style="align-self:center;font-size:14px;font-weight:600">Kembali ke beranda</a>
+      </form>
+    </div>
+  </main>
+
+  <script type="module" src="assets/js/pages/akses-dosen.js"></script>
+</body>
+</html>
