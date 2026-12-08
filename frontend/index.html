@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beranda — VoiceAttend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="container hero">
+      <span class="badge badge-info" style="font-size:13px">Verifikasi suara berbasis AI</span>
+      <h1>Absensi kelas dengan suara</h1>
+      <p class="lead">Daftarkan suara sekali, lalu gunakan untuk absensi setiap sesi kelas.</p>
+      <p class="row" style="justify-content:center;gap:10px;font-weight:600">
+        <span class="row" style="gap:6px" data-icon="book"></span>Deep Learning
+        <span class="muted" aria-hidden="true">·</span>
+        <span class="row" style="gap:6px" data-icon="pin"></span>R.501
+      </p>
+      <div class="row" style="justify-content:center;margin-top:8px">
+        <a class="btn btn-primary btn-lg" href="absen.html" data-icon="mic"><span>Absen sekarang</span></a>
+        <a class="btn btn-lg" href="daftar-suara.html"><span>Daftar suara</span></a>
+      </div>
+      <p class="muted" style="font-size:14px">Sudah terdaftar? Langsung pilih <a href="absen.html"><strong>Absen sekarang</strong></a>.</p>
+      <span class="status-dot" id="api-status">Memeriksa server…</span>
+    </section>
+
+    <section class="container" aria-labelledby="cara-kerja" style="padding-bottom:88px">
+      <h2 id="cara-kerja" class="section-label">Cara kerja</h2>
+      <div class="steps-grid">
+        <div class="card step-card">
+          <div class="spread"><span class="icon-tile" data-icon="mic" data-icon-size="22"></span><span class="small muted" style="font-weight:700">Langkah 1</span></div>
+          <h3>Daftarkan suara</h3>
+          <p>Rekam tiga kalimat pendek satu kali untuk membuat profil suara Anda.</p>
+        </div>
+        <div class="card step-card">
+          <div class="spread"><span class="icon-tile" data-icon="wave" data-icon-size="22"></span><span class="small muted" style="font-weight:700">Langkah 2</span></div>
+          <h3>Ucapkan kalimat absensi</h3>
+          <p>Pilih sesi pertemuan yang dibuka, lalu ucapkan kalimat yang diminta.</p>
+        </div>
+        <div class="card step-card">
+          <div class="spread"><span class="icon-tile" data-icon="shield" data-icon-size="22"></span><span class="small muted" style="font-weight:700">Langkah 3</span></div>
+          <h3>Kehadiran terverifikasi</h3>
+          <p>Sistem mencocokkan suara dengan profil Anda dan mencatat kehadiran.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="assets/js/pages/beranda.js"></script>
+</body>
+</html>
